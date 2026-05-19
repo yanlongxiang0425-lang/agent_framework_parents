@@ -10,7 +10,9 @@
 - 将物料 Excel 按 `excel-row-v1` 策略写入知识库。
 - 一个 Excel 行保持为一个 chunk，避免字段被普通文本分片切散。
 - chunk 同时保存可检索文本、结构化字段字典和强 metadata。
+- 基于通用 DAG Pipeline 执行“模板解析 -> 知识库检索 -> 字段补全 -> 人工介入判断 -> Excel 导出”。
 - 根据目标模板字段检索并补全，导出 Excel 结果、异常明细和统计。
+- 未补全字段保持空值，并通过 `missing_fields`、`intervention_reasons` 提醒用户介入。
 - 当前按单机部署设计，默认使用本地 JSON 知识库，不强依赖容器。
 
 ## 项目结构
@@ -23,8 +25,10 @@ agent_framework/
     excel_io.py
     field_mapping.py
     local_store.py
+    pipeline.py
     service.py
     template.py
+  core/workflows/base.py
   agent_cli.py
 docs/development/MATERIAL_CLASSIFICATION_AGENT.md
 scripts/validate_real_sample.py

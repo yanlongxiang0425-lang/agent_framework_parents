@@ -46,3 +46,7 @@ class CompletionResult:
     fields: int
     exceptions: int
     metrics: Dict[str, Any] = field(default_factory=dict)
+    requires_human_intervention: bool = False
+    intervention_reasons: List[str] = field(default_factory=list)
+    missing_fields: List[Dict[str, str]] = field(default_factory=list)
+    pipeline: Dict[str, Any] = field(default_factory=dict)

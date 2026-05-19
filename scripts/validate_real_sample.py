@@ -30,6 +30,9 @@ def main() -> None:
             "rows": completion.rows,
             "fields": completion.fields,
             "exceptions": completion.exceptions,
+            "requires_human_intervention": completion.requires_human_intervention,
+            "intervention_reasons": completion.intervention_reasons,
+            "pipeline": completion.pipeline.get("name"),
             "output": str(completion.output),
         }
     )

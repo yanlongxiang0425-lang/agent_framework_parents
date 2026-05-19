@@ -76,6 +76,10 @@ async def complete_from_paths(
             "fields": result.fields,
             "exceptions": result.exceptions,
             "metrics": result.metrics,
+            "requires_human_intervention": result.requires_human_intervention,
+            "intervention_reasons": result.intervention_reasons,
+            "missing_fields": result.missing_fields,
+            "pipeline": result.pipeline,
         }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc

@@ -42,6 +42,33 @@
 
 这样可以避免普通 RAG 分片把一个物料的字段拆散，导致字段补全串行、错行或漏填。
 
+## DAG Pipeline
+
+当前补全流程已经从服务层脚本式逻辑升级为通用 DAG Pipeline：
+
+- 通用底座：`agent_framework.core.workflows.base.BaseDAGPipeline`
+- 业务 Pipeline：`agent_framework.business.material_classification.pipeline.MaterialClassificationPipeline`
+- 服务入口：`MaterialClassificationAgent.complete`
+
+物料补全 DAG 顺序：
+
+1. `load_target_template`：读取目标 Excel 模板字段。
+2. `load_material_chunks`：从知识库读取候选物料 chunk，支持按物料号过滤和 limit。
+3. `retrieve_and_complete`：优先使用结构化 chunk 字段，缺失时按物料号 + 字段名检索知识库。
+4. `evaluate_intervention`：统计未补全字段，生成需要人工介入的提醒。
+5. `export_excel`：导出补全结果、异常明细和统计 sheet。
+
+字段未补全时不会写入错误默认值，目标 Excel 对应字段保持空值，同时：
+
+- `异常明细` sheet 记录物料编号、字段、原因和建议。
+- API/CLI 返回 `requires_human_intervention=true`。
+- API/CLI 返回 `missing_fields` 和 `intervention_reasons`，便于前端提示用户介入。
+
+因此两个样例流程都会走同一条知识库检索管道：
+
+- 已有知识库 -> 补全目标 Excel -> 导出结果。
+- 先上传附件/源 Excel -> 写入知识库 chunk -> 检索补全 -> 导出结果。
+
 ## CLI 示例
 
 ```bash
